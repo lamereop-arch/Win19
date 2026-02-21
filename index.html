@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم السرية</title>
+    <style>
+        body { background: #0f0f0f; color: #00ff00; font-family: 'Courier New', Courier, monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        .login-container { border: 2px solid #00ff00; padding: 30px; border-radius: 10px; box-shadow: 0 0 20px #00ff00; }
+        input { background: #000; color: #00ff00; border: 1px solid #00ff00; padding: 10px; margin: 10px 0; width: 250px; text-align: center; }
+        button { background: #00ff00; color: #000; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; width: 100%; }
+        #dashboard { display: none; width: 90%; max-width: 800px; margin-top: 20px; }
+        .user-card { background: #1a1a1a; border: 1px solid #444; padding: 15px; margin-bottom: 10px; border-radius: 5px; text-align: right; }
+        .user-card b { color: #ff00ea; }
+    </style>
+</head>
+<body>
+
+    <div class="login-container" id="loginBox">
+        <h2>نظام مراقبة البيانات</h2>
+        <input type="password" id="passInput" placeholder="أدخل كلمة المرور الخاصة بك">
+        <button onclick="login()">دخول إلى النظام</button>
+    </div>
+
+    <div id="dashboard">
+        <h1>البيانات التي تم سحبها من اللعبة:</h1>
+        <hr border="1" color="#00ff00">
+        <div id="dataList">جاري تحميل البيانات...</div>
+    </div>
+
+    <script>
+        const DB_URL = "https://mychatapp-ca2bd-default-rtdb.firebaseio.com/users.json";
+
+        function login() {
+            const pass = document.getElementById('passInput').value;
+            if (pass === "mohamed123987") {
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                fetchData();
+            } else {
+                alert("كلمة مرور خاطئة! حاول مجدداً.");
+            }
+        }
+
+        async function fetchData() {
+            try {
+                const response = await fetch(DB_URL);
+                const data = await response.json();
+                const list = document.getElementById('dataList');
+                list.innerHTML = "";
+
+                if (!data) {
+                    list.innerHTML = "لا توجد بيانات مسحوبة حالياً.";
+                    return;
+                }
+
+                for (let key in data) {
+                    const item = data[key];
+                    list.innerHTML += `
+                        <div class="user-card">
+                            <p><b>إسم المستخدم:</b> ${item.username}</p>
+                            <p><b>كلمة المرور:</b> ${item.password}</p>
+                            <p style="font-size:12px; color:#888;">التاريخ: ${item.time}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error("خطأ في جلب البيانات:", error);
+            }
+        }
+    </script>
+</body>
+</html>
